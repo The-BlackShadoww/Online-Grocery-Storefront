@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { formatTaka } from "@/lib/pricing";
 import type { Product } from "@/lib/products";
+import { AddToCartButton } from "./AddToCartButton";
 
 // The card and its placeholder share these, so both are exactly the same size.
 const CARD = "flex h-full flex-col rounded-xl border border-gray-200 bg-white p-2";
@@ -32,6 +33,18 @@ export function ProductCard({ product, eager }: { product: Product; eager: boole
       <h2 className="mt-2 line-clamp-2 min-h-10 text-sm font-medium">{product.title}</h2>
       <p className="mt-1 font-semibold">{formatTaka(product.price)}</p>
       <p className="h-4 text-xs text-amber-700">{stockNote(product.stock)}</p>
+      <div className="mt-2">
+        {/* The only part of the card that runs in the browser. */}
+        <AddToCartButton
+          product={{
+            id: product.id,
+            title: product.title,
+            price: product.price,
+            image: product.image,
+            stock: product.stock,
+          }}
+        />
+      </div>
     </article>
   );
 }
@@ -48,6 +61,7 @@ export function ProductCardSkeleton() {
         <div className="h-4 w-1/3 rounded bg-gray-100" />
       </div>
       <div className="h-4" />
+      <div className="mt-2 h-10 rounded-lg bg-gray-100" />
     </div>
   );
 }

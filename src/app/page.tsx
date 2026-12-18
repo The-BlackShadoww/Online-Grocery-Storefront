@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CartBar } from "@/components/CartBar";
 import { ProductBrowser } from "@/components/ProductBrowser";
 import { ProductCard } from "@/components/ProductCard";
 import { ShopSkeleton } from "@/components/ShopSkeleton";
@@ -7,7 +8,8 @@ import { getCategories, getProducts } from "@/lib/products";
 
 export default function ShopPage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-8">
+    // Extra space at the bottom, so the cart bar never covers the last row.
+    <main className="mx-auto max-w-5xl px-4 pb-40">
       <h1 className="sr-only">Shop groceries</h1>
       <p className="pt-3 text-sm text-gray-600">
         Minimum order {formatTaka(MIN_ORDER)} · Free delivery from {formatTaka(FREE_DELIVERY_FROM)}
@@ -17,6 +19,7 @@ export default function ShopPage() {
       <Suspense fallback={<ShopSkeleton />}>
         <Shop />
       </Suspense>
+      <CartBar />
     </main>
   );
 }

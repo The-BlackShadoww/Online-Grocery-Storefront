@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Links prefetch one shared shell per page, not one request per link.
   partialPrefetching: true,
+  // Hide Next.js's "N" button in development: it covered the cart bar and the
+  // search box. Build and runtime errors still show.
+  devIndicators: false,
   images: {
     // Product photos come from DummyJSON's image server. Next.js resizes each
     // one to the width its card needs and keeps the result.
