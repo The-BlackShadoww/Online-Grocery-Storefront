@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
+import { loadSlots } from "@/lib/slot-loader";
 import { nextFreeSlot, type Slot } from "@/lib/slots";
-
-async function fetchSlots(): Promise<Slot[]> {
-  const response = await fetch("/api/slots");
-  if (!response.ok) throw new Error("Could not load the delivery slots");
-  const data: { slots: Slot[] } = await response.json();
-  return data.slots;
-}
 
 /** Today's and tomorrow's slots, with the earliest free one already chosen. */
 export function useDeliverySlots() {
@@ -18,7 +12,7 @@ export function useDeliverySlots() {
   // Runs when checkout opens, when the customer comes back to it, and after reload().
   useEffect(() => {
     let left = false;
-    fetchSlots().then(
+    loadSlots().then(
       (fresh) => {
         if (left) return;
         setSlots(fresh);

@@ -10,6 +10,7 @@ import {
   formatTaka,
   type Totals,
 } from "@/lib/pricing";
+import { startLoadingSlots } from "@/lib/slot-loader";
 
 /** The bar at the bottom of the shop: the total, what's missing, and Checkout. */
 export function CartBar() {
@@ -44,6 +45,8 @@ export function CartBar() {
           {totals.meetsMinimum ? (
             <Link
               href="/checkout"
+              // Delivery times start loading at the tap, not after the page opens.
+              onClick={startLoadingSlots}
               className="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800"
             >
               Checkout
