@@ -4,7 +4,7 @@
 import "server-only";
 import { z } from "zod";
 import type { User } from "@/lib/auth";
-import { readDb } from "@/lib/db";
+import { readDb, type OrderLine } from "@/lib/db";
 import { cartSubtotal, findCoupon, type Coupon } from "@/lib/pricing";
 import { getProducts } from "@/lib/products";
 
@@ -21,7 +21,7 @@ export const ItemsInput = z
   // Sending the same product twice must not get around the stock limit.
   .refine((items) => new Set(items.map((item) => item.id)).size === items.length);
 
-export type PricedLine = { id: number; title: string; price: number; quantity: number };
+export type PricedLine = OrderLine;
 
 /** Prices the cart with our own product list, and checks the stock. */
 export async function priceItems(

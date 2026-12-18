@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser } from "@/lib/auth";
-import { readDb } from "@/lib/db";
+import { readDb, type OrderRecord } from "@/lib/db";
 import { POST } from "./route";
 
 // Fake products, user and database, so the tests don't need the internet or a file.
@@ -62,7 +62,8 @@ describe("POST /api/coupons/validate", () => {
   });
 
   it("only gives WELCOME on a customer's first order", async () => {
-    vi.mocked(readDb).mockResolvedValue({ orders: [{ userId: 1, slotId: "2026-12-18T10" }] });
+    const earlierOrder = { userId: 1, slotId: "2026-12-18T10" } as OrderRecord;
+    vi.mocked(readDb).mockResolvedValue({ orders: [earlierOrder] });
     const response = await validate({ code: "WELCOME", items: [{ id: 1, quantity: 1 }] });
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ error: "WELCOME is only for your first order." });
