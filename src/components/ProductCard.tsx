@@ -14,7 +14,7 @@ const IMAGE_SIZES =
   "(min-width: 1024px) 190px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw";
 
 /** One product. Built on the server: the phone receives finished HTML. */
-export function ProductCard({ product, eager }: { product: Product; eager: boolean }) {
+export function ProductCard({ product, position }: { product: Product; position: number }) {
   return (
     <article className={CARD}>
       <div className={IMAGE_BOX}>
@@ -25,8 +25,11 @@ export function ProductCard({ product, eager }: { product: Product; eager: boole
           alt=""
           fill
           sizes={IMAGE_SIZES}
-          // Photos further down load only when the customer scrolls near them.
-          loading={eager ? "eager" : "lazy"}
+          // The first 4 photos are on screen straight away, so they load first.
+          // The others load only when the customer scrolls near them.
+          loading={position < 4 ? "eager" : "lazy"}
+          // The very first photo is the biggest thing on a phone's first screen.
+          fetchPriority={position === 0 ? "high" : undefined}
           className="object-contain p-2"
         />
       </div>

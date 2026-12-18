@@ -30,8 +30,7 @@ async function Shop() {
   const cards = Object.fromEntries(
     products.map((product, index) => [
       product.id,
-      // The first 4 photos are on screen straight away, so they load first.
-      <ProductCard key={product.id} product={product} eager={index < 4} />,
+      <ProductCard key={product.id} product={product} position={index} />,
     ]),
   );
 

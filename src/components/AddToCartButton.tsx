@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { useCart, type CartProduct } from "@/lib/cart";
 
 // Every state of this button is the same height, so the card never changes size.
@@ -13,6 +14,15 @@ export function AddToCartButton({ product }: { product: CartProduct }) {
   const add = useCart((state) => state.add);
   const setQuantity = useCart((state) => state.setQuantity);
 
+  // "Add" and "− 1 +" replace each other. Keyboard and screen-reader users would
+  // lose their place, so move the focus to the button that took over: the last one.
+  const box = useRef<HTMLDivElement>(null);
+  function keepFocus() {
+    requestAnimationFrame(() =>
+      box.current?.querySelector<HTMLButtonElement>("button:last-of-type")?.focus(),
+    );
+  }
+
   if (product.stock < 1) {
     return (
       <button type="button" disabled className={`${BOX} bg-gray-100 text-gray-500`}>
@@ -23,22 +33,30 @@ export function AddToCartButton({ product }: { product: CartProduct }) {
 
   if (quantity === 0) {
     return (
-      <button
-        type="button"
-        onClick={() => add(product)}
-        aria-label={`Add ${product.title} to cart`}
-        className={`${BOX} border border-green-700 text-green-700 hover:bg-green-50`}
-      >
-        Add
-      </button>
+      <div ref={box}>
+        <button
+          type="button"
+          onClick={() => {
+            add(product);
+            keepFocus();
+          }}
+          aria-label={`Add ${product.title} to cart`}
+          className={`${BOX} border border-green-700 text-green-700 hover:bg-green-50`}
+        >
+          Add
+        </button>
+      </div>
     );
   }
 
   return (
-    <div className={`${BOX} justify-between bg-green-700 text-white`}>
+    <div ref={box} className={`${BOX} justify-between bg-green-700 text-white`}>
       <button
         type="button"
-        onClick={() => setQuantity(product.id, quantity - 1)}
+        onClick={() => {
+          setQuantity(product.id, quantity - 1);
+          if (quantity === 1) keepFocus();
+        }}
         aria-label={`One less ${product.title}`}
         className="h-10 w-10 rounded-lg text-xl"
       >

@@ -42,7 +42,9 @@ type Database = { orders: OrderRecord[] };
 /** Reads the whole database. Before the first order there is no file, so it is empty. */
 export async function readDb(): Promise<Database> {
   try {
-    return JSON.parse(await readFile(dbFile(), "utf8")) as Database;
+    // The comment inside the call tells the build not to pack the whole project
+    // just because this file path is only known while the server runs.
+    return JSON.parse(await readFile(/*turbopackIgnore: true*/ dbFile(), "utf8")) as Database;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return { orders: [] };
     throw error;
