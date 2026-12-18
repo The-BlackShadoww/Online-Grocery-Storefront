@@ -38,6 +38,8 @@ Open http://localhost:3000.
 
 Tap **Use demo account** at checkout, or type username `emilys` and password `emilyspass`. This is DummyJSON's public test user.
 
+Only DummyJSON's test users can log in, so your own email will not work and there is no sign-up. To try a second customer, use the username and password of any user from [DummyJSON's list](https://dummyjson.com/users).
+
 ### Coupons to try
 
 | Code | What it does |
@@ -47,7 +49,7 @@ Tap **Use demo account** at checkout, or type username `emilys` and password `em
 | `FREEDEL` | Free delivery |
 | `WELCOME` | ৳100 off a customer's first order |
 
-Orders are saved in `data/db.json`. Delete the `data` folder to start again, for example to use `WELCOME` a second time.
+Orders are saved in `data/db.json`. Delete the `data` folder to start again, for example to use `WELCOME` a second time. This also puts the stock back, because products in saved orders count as sold.
 
 ## Our API
 
@@ -55,7 +57,7 @@ Orders are saved in `data/db.json`. Delete the `data` folder to start again, for
 | --- | --- |
 | `GET /api/slots` | Slots for today and tomorrow, with the places left |
 | `POST /api/coupons/validate` | Checks a coupon for a cart and returns the new totals |
-| `POST /api/orders` | Places an order (login needed) |
+| `POST /api/orders` | Checks the prices, coupon, stock and slot again, then places the order (login needed) |
 | `GET /api/orders` | The logged-in customer's orders (login needed) |
 | `POST /api/auth/login` and `POST /api/auth/logout` | Login through DummyJSON |
 
@@ -63,6 +65,7 @@ Orders are saved in `data/db.json`. Delete the `data` folder to start again, for
 
 - `src/lib/pricing.ts`: every money rule (conversion, minimum, delivery fee, coupons)
 - `src/lib/slots.ts`: every delivery slot rule
+- `src/lib/checkout.ts`: the stock that is left, pricing a cart on the server, and who may use a coupon
 - `src/lib/orders.ts`: the checks made when an order is placed
 - `src/components/checkout`: the checkout page
 - `public/sw.js`: what is kept on the phone for slow or no internet
@@ -133,6 +136,7 @@ Measured on the production build, with the server on the same laptop. A hosted s
 
 - Use a real database with transactions, so the shop can be hosted and run on several servers.
 - Let customers cancel an order or change its slot, and show the delivery status.
+- Add our own sign-up, for example with a phone number and a one-time code.
 - Offer the shop in Bangla, with Bangla digits.
 - Add mobile payment, such as bKash.
 - Show sold-out products on the shop page straight away. It is built in advance for speed, so today the stock is corrected at checkout.
