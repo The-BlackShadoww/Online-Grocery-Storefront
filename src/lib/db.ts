@@ -8,6 +8,8 @@ const DB_FILE = path.join(process.cwd(), "data", "db.json");
 
 /** A saved order. */
 export type OrderRecord = {
+  /** The DummyJSON user who placed it. */
+  userId: number;
   /** The delivery slot, e.g. "2026-12-18T09". */
   slotId: string;
 };
