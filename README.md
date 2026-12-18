@@ -75,7 +75,7 @@ Orders are saved in `data/db.json`. Delete the `data` folder to start again, for
 - **Delivery costs ৳60** below ৳1,500. An order of exactly ৳1,500 is delivered free.
 - **Slots** are one hour long, from 9 AM, and the last one ends at 10 PM. Each takes 3 orders, for today and tomorrow. A slot must start at least 2 hours from now.
 - **Payment** is cash on delivery only.
-- **Quantity:** stock is the most you can add. DummyJSON's minimum order quantity is ignored, because it asks for amounts like 43 apples.
+- **Quantity:** stock is the most you can add. DummyJSON's minimum order quantity is ignored, because it asks for amounts like 43 apples. DummyJSON never hears about our orders, so we take what we have sold off its stock number ourselves.
 - **One coupon per order.**
 
 ### Key decisions and why
@@ -87,6 +87,7 @@ Orders are saved in `data/db.json`. Delete the `data` folder to start again, for
 - **A full slot is shown as "Full", not hidden.** If it fills up during checkout, everything typed stays, and one tap orders for the next free slot.
 - **Slots always use Dhaka time,** whatever time zone the server or phone is set to. The slot tests run in three time zones to prove it.
 - **The server never trusts prices from the browser.** It works out every total again. If the result differs from what the customer saw, it shows the new total instead of charging it.
+- **The last piece goes to the first order that reaches the server.** Nothing is reserved while it is only in a cart. The stock is checked in the same queue that saves orders, so the second customer is told it is sold out.
 - **Each checkout has an order key.** A double tap, or a retry after a lost connection, returns the same order instead of creating a second one.
 
 **Fewer people leaving at checkout**
@@ -118,7 +119,7 @@ Orders are saved in `data/db.json`. Delete the `data` folder to start again, for
 
 **Simple tools**
 
-- A JSON file is the database, so the project runs without extra setup. Orders are saved one at a time, so two people cannot take the last place in a slot. This works with one running server, so the project is meant to run locally. Hosts like Vercel do not keep files between requests.
+- A JSON file is the database, so the project runs without extra setup. Orders are saved one at a time, so two people cannot take the last place in a slot or the last piece of a product. This works with one running server, so the project is meant to run locally. Hosts like Vercel do not keep files between requests.
 - No UI component library and no web fonts, so there is less to download.
 
 ### Results
@@ -134,6 +135,7 @@ Measured on the production build, with the server on the same laptop. A hosted s
 - Let customers cancel an order or change its slot, and show the delivery status.
 - Offer the shop in Bangla, with Bangla digits.
 - Add mobile payment, such as bKash.
+- Show sold-out products on the shop page straight away. It is built in advance for speed, so today the stock is corrected at checkout.
 - Hold a slot for a few minutes while the customer checks out.
 - Keep customers logged in with DummyJSON's refresh token, and limit repeated login attempts.
 - Add automatic browser tests for the whole checkout.

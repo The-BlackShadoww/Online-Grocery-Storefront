@@ -4,7 +4,7 @@ import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { CheckoutSkeleton } from "@/components/checkout/CheckoutSkeleton";
 import { LoginForm } from "@/components/LoginForm";
 import { getCurrentUser } from "@/lib/auth";
-import { getProducts } from "@/lib/products";
+import { getProductsLeft } from "@/lib/checkout";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -22,7 +22,7 @@ export default function CheckoutPage() {
 
 /** Login is asked for here, not earlier. The cart stays on the phone meanwhile. */
 async function Checkout() {
-  const [user, products] = await Promise.all([getCurrentUser(), getProducts()]);
+  const [user, products] = await Promise.all([getCurrentUser(), getProductsLeft()]);
 
   if (!user) {
     return (
@@ -38,7 +38,7 @@ async function Checkout() {
   return (
     <CheckoutForm
       customerName={`${user.firstName} ${user.lastName}`}
-      // Only the fields checkout needs. They also refresh old prices in the cart.
+      // Only the fields checkout needs. They also refresh old prices and stock in the cart.
       products={products.map(({ id, title, price, image, stock }) => ({
         id,
         title,

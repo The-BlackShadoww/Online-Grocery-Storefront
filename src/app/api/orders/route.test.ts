@@ -90,7 +90,7 @@ describe("POST /api/orders", () => {
 
   it("offers the next free slot when the chosen one is full, and keeps the order key", async () => {
     // Three other customers already took 9–10 AM.
-    const others = [1, 2, 3].map((n) => ({ id: 1000 + n, key: `other-${n}`, userId: 50 + n, slotId: "2026-12-18T09" }));
+    const others = [1, 2, 3].map((n) => ({ id: 1000 + n, key: `other-${n}`, userId: 50 + n, slotId: "2026-12-18T09", items: [] }));
     await writeFile(process.env.DB_FILE!, JSON.stringify({ orders: others }));
 
     const body = order();
@@ -106,6 +106,38 @@ describe("POST /api/orders", () => {
     // One tap on the offered slot: same key, new slot.
     const retry = await post({ ...body, slotId: "2026-12-18T10" });
     expect(retry.status).toBe(201);
+  });
+
+  it("sells the last piece to only one of two customers ordering together", async () => {
+    // Rice has 10 in stock. One customer already bought 9, so 1 is left.
+    const earlier = { id: 1001, key: "earlier", userId: 50, slotId: "2026-12-18T12", items: [{ id: 1, quantity: 9 }] };
+    await writeFile(process.env.DB_FILE!, JSON.stringify({ orders: [earlier] }));
+
+    vi.mocked(getCurrentUser).mockResolvedValueOnce(emily).mockResolvedValueOnce(michael);
+    const bodies = [order(), order()];
+    const responses = await Promise.all(bodies.map(post));
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);
+
+    const refused = responses.find((response) => response.status === 409)!;
+    expect(await refused.json()).toEqual({
+      code: "ITEMS_UNAVAILABLE",
+      error: "Sorry, Rice is sold out.",
+    });
+    expect(await savedOrders()).toHaveLength(2);
+  });
+
+  it("gives the buyer of the last piece the same order again on a retry", async () => {
+    const body = order({ items: [{ id: 1, quantity: 10 }], expectedTotal: 7190 });
+    expect((await post(body)).status).toBe(201);
+    expect((await post(body)).status).toBe(200);
+    expect(await savedOrders()).toHaveLength(1);
+  });
+
+  it("says how many are left when the customer wants more", async () => {
+    await post(order({ items: [{ id: 1, quantity: 8 }], expectedTotal: 5752 }));
+    const response = await post(order({ items: [{ id: 1, quantity: 3 }], expectedTotal: 2157 }));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toBe("Only 2 × Rice left. Please lower the amount.");
   });
 
   it("refuses a slot that now starts in less than 2 hours", async () => {

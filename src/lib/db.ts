@@ -66,7 +66,7 @@ let queue: Promise<unknown> = Promise.resolve();
 
 /**
  * Runs database changes one at a time, in a queue. Without it, two orders
- * arriving together could both take the last place in a slot, or a double
+ * arriving together could both take the last place in a slot or the last piece of a product, or a double
  * tap could save the same order twice. (This works because one server
  * process owns the file; a real database would use a transaction.)
  */

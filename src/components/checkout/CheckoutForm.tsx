@@ -56,8 +56,15 @@ export function CheckoutForm({
   const [placing, setPlacing] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   // After an order, "placing" stays on until the order page opens. Next.js keeps
-  // this page in the background, so switch it off when the customer leaves.
-  useLayoutEffect(() => () => setPlacing(false), []);
+  // this page in the background, so switch it off when the customer leaves,
+  // and forget any old problem, such as a product that sold out.
+  useLayoutEffect(
+    () => () => {
+      setPlacing(false);
+      setProblem(null);
+    },
+    [],
+  );
 
   const items = lines.map(({ id, quantity }) => ({ id, quantity }));
   const itemCount = lines.reduce((count, line) => count + line.quantity, 0);
@@ -143,7 +150,7 @@ export function CheckoutForm({
   }
 
   if (!cartLoaded) return <CheckoutSkeleton />;
-  if (lines.length === 0) return placing ? <OpeningOrder /> : <EmptyCart />;
+  if (lines.length === 0) return placing ? <OpeningOrder /> : <EmptyCart reason={problem?.message} />;
 
   const buttonLabel = placing
     ? "Placing your order…"
@@ -240,9 +247,15 @@ function OpeningOrder() {
   );
 }
 
-function EmptyCart() {
+/** `reason` says why, when the only product in the cart just sold out. */
+function EmptyCart({ reason }: { reason?: string }) {
   return (
     <section className="mt-6 text-center">
+      {reason && (
+        <p role="alert" className="mb-2 font-medium text-red-900">
+          {reason}
+        </p>
+      )}
       <p className="text-gray-700">Your cart is empty.</p>
       <Link
         href="/"

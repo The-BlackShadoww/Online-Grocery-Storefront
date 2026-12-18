@@ -46,20 +46,21 @@ export type PlaceOrderResult =
 
 /** Checks everything again on the server, then saves the order. */
 export async function placeOrder(user: User, input: OrderInput): Promise<PlaceOrderResult> {
-  // 1. Price the cart with our own prices, and check the stock.
-  const priced = await priceItems(input.items);
-  if ("error" in priced) {
-    return { ok: false, status: 422, problem: { code: "ITEMS_UNAVAILABLE", error: priced.error } };
-  }
-
-  // 2. Everything that reads and then writes the database runs one order at a time.
+  // Everything that reads and then writes the database runs one order at a time.
   return withDbLock(async () => {
     const db = await readDb();
 
     // A double tap or a retry sends the same key: return the order we already made.
-    // This check comes first, so a retry isn't refused because our own order took the slot.
+    // This check comes first, so a retry isn't refused because our own order took the slot or the last piece.
     const existing = db.orders.find((order) => order.key === input.key && order.userId === user.id);
     if (existing) return { ok: true, order: existing, created: false };
+
+    // Price the cart with our own prices, and check the stock. This is inside the
+    // queue, so only the first of two orders can get the last piece.
+    const priced = await priceItems(input.items);
+    if ("error" in priced) {
+      return { ok: false, status: 409, problem: { code: "ITEMS_UNAVAILABLE", error: priced.error } };
+    }
 
     let couponCode: string | null = null;
     if (input.couponCode) {
