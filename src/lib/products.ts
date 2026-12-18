@@ -33,6 +33,22 @@ export async function getProducts(): Promise<Product[]> {
   return data.products.map(toProduct);
 }
 
+/**
+ * The shop's category buttons: the first tag of each product, most common first.
+ * DummyJSON puts the broad tag first ("pet supplies") and narrower ones after
+ * ("cat food"), so the first tag works as the category.
+ */
+export function getCategories(products: Product[]): string[] {
+  const counts = new Map<string, number>();
+  for (const product of products) {
+    const category = product.tags[0];
+    if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([category]) => category);
+}
+
 type DummyJsonProduct = {
   id: number;
   title: string;

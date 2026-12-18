@@ -1,29 +1,42 @@
-import { formatTaka } from "@/lib/pricing";
-import { getProducts } from "@/lib/products";
+import { Suspense } from "react";
+import { ProductBrowser } from "@/components/ProductBrowser";
+import { ProductCard } from "@/components/ProductCard";
+import { ShopSkeleton } from "@/components/ShopSkeleton";
+import { FREE_DELIVERY_FROM, MIN_ORDER, formatTaka } from "@/lib/pricing";
+import { getCategories, getProducts } from "@/lib/products";
 
-// A plain list for now, to check the data. Step 5 turns it into the shop grid.
-export default async function Home() {
+export default function ShopPage() {
+  return (
+    <main className="mx-auto max-w-5xl px-4 pb-8">
+      <h1 className="sr-only">Shop groceries</h1>
+      <p className="pt-3 text-sm text-gray-600">
+        Minimum order {formatTaka(MIN_ORDER)} · Free delivery from {formatTaka(FREE_DELIVERY_FROM)}
+      </p>
+      {/* The products are usually in the prebuilt page already. If they ever
+          have to be fetched first, gray placeholder cards show meanwhile. */}
+      <Suspense fallback={<ShopSkeleton />}>
+        <Shop />
+      </Suspense>
+    </main>
+  );
+}
+
+/** Builds every product card on the server, then hands them to the search. */
+async function Shop() {
   const products = await getProducts();
+  const cards = Object.fromEntries(
+    products.map((product, index) => [
+      product.id,
+      // The first 4 photos are on screen straight away, so they load first.
+      <ProductCard key={product.id} product={product} eager={index < 4} />,
+    ]),
+  );
 
   return (
-    <main className="mx-auto max-w-5xl p-4">
-      <h1 className="text-2xl font-bold text-green-700">Dhaka Grocery</h1>
-      <p className="mt-2 text-gray-600">
-        Fresh groceries delivered across Dhaka. {products.length} products.
-      </p>
-      <ul className="mt-4 divide-y divide-gray-200">
-        {products.map((product) => (
-          <li key={product.id} className="flex items-center justify-between gap-4 py-2">
-            <div>
-              <p className="font-medium">{product.title}</p>
-              <p className="text-sm text-gray-500">
-                {product.tags.join(", ")} · {product.stock} in stock
-              </p>
-            </div>
-            <p className="font-semibold">{formatTaka(product.price)}</p>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <ProductBrowser
+      items={products.map(({ id, title, tags }) => ({ id, title, tags }))}
+      categories={getCategories(products)}
+      cards={cards}
+    />
   );
 }

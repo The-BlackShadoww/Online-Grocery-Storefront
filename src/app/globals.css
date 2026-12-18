@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+/* Keyboard focus rings in the shop's green, on every button, link and input. */
+:focus-visible {
+  outline-color: var(--color-green-700);
+}
