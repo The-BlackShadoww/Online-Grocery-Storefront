@@ -7,6 +7,8 @@ export const USD_TO_BDT = 120;
 export const MIN_ORDER = 500;
 /** Products (after the coupon) at or above this get free delivery. */
 export const FREE_DELIVERY_FROM = 1500;
+/** What counts towards both amounts above, in words for the customer. */
+export const GOAL_RULE = "Products only, after any coupon. Delivery is not counted.";
 /** The delivery fee below FREE_DELIVERY_FROM. */
 export const DELIVERY_FEE = 60;
 

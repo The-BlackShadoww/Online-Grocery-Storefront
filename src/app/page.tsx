@@ -9,7 +9,7 @@ import { getCategories, getProducts } from "@/lib/products";
 export default function ShopPage() {
   return (
     // Extra space at the bottom, so the cart bar never covers the last row.
-    <main className="mx-auto max-w-5xl px-4 pb-40">
+    <main className="mx-auto max-w-5xl px-4 pb-44">
       <h1 className="sr-only">Shop groceries</h1>
       <p className="pt-3 text-sm text-gray-600">
         Minimum order {formatTaka(MIN_ORDER)} · Free delivery from {formatTaka(FREE_DELIVERY_FROM)}

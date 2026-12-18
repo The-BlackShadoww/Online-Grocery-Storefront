@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { AddToCartButton } from "@/components/AddToCartButton";
 import type { CartLine, CartProduct } from "@/lib/cart";
-import { MIN_ORDER, formatTaka, type Totals } from "@/lib/pricing";
+import { GOAL_RULE, MIN_ORDER, formatTaka, type Totals } from "@/lib/pricing";
 import type { AppliedCoupon } from "./CouponBox";
 
 /** What the customer is ordering, with − and + to change it without leaving checkout. */
@@ -48,6 +48,7 @@ export function OrderItems({
             Add {formatTaka(totals.addForMinimum)} more to reach the {formatTaka(MIN_ORDER)} minimum
             order.
           </p>
+          <p className="mt-1 text-xs text-amber-900">{GOAL_RULE}</p>
           {/* "relative" keeps hidden screen-reader text inside this swipeable row. */}
           <ul className="relative mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {suggestItems(products, lines, totals.addForMinimum).map((product) => (

@@ -219,12 +219,17 @@ export function CheckoutForm({
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-lg font-bold leading-tight">{formatTaka(totals.total)}</p>
+              <p className="text-xs text-gray-600">
+                {totals.deliveryFee > 0
+                  ? `Includes ${formatTaka(totals.deliveryFee)} delivery`
+                  : "Free delivery"}
+              </p>
               <p className="text-xs text-gray-600">Cash on delivery</p>
             </div>
             <button
               type="submit"
               disabled={placing || !totals.meetsMinimum || !slotId}
-              className="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800 disabled:bg-gray-200 disabled:text-gray-600"
+              className="shrink-0 rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800 disabled:bg-gray-200 disabled:text-gray-600"
             >
               {buttonLabel}
             </button>

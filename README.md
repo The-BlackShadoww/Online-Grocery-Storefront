@@ -97,7 +97,7 @@ Orders are saved in `data/db.json`. Delete the `data` folder to start again, for
 
 - **Login is only asked for at checkout,** and the cart is kept on the phone.
 - **Everything is on one page,** with three fields to fill in. They are remembered for next time, and the earliest free slot is already chosen.
-- **The minimum order and free delivery are shown from the start,** so the total is not a surprise at the end.
+- **The minimum order and free delivery are shown from the start,** so the total is not a surprise at the end. The cart bar's big number is products only, because that is what the minimum counts, and delivery is shown as a separate amount.
 
 **Slow mobile internet**
 
