@@ -3,8 +3,10 @@
 //
 // - The shop page: try the internet for up to 3 seconds, then show the copy
 //   saved on the phone. The page holds no personal data, so saving it is safe.
-// - Product photos, styles and scripts: use the saved copy first. Their address
-//   changes whenever their content changes, so a saved copy is never wrong.
+// - Styles and scripts: use the saved copy first. Their address changes whenever
+//   their content changes, so a saved copy is never wrong.
+// - Product photos: use the saved copy first too. They are the biggest downloads
+//   and rarely change. Change VERSION below if photos are ever replaced.
 // - Checkout and orders: always from the internet. Without internet, show a
 //   short message instead of the browser's error page.
 // - /api (slots, coupons, orders, login): never touched here, so always live.
