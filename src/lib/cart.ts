@@ -1,5 +1,6 @@
 // The cart, kept with Zustand and saved in the phone's localStorage, so it
 // survives a refresh or a closed tab, and works without logging in or internet.
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -22,6 +23,8 @@ type CartState = {
   add: (product: CartProduct) => void;
   /** Sets a quantity, kept between 0 and the stock. 0 removes the product. */
   setQuantity: (id: number, quantity: number) => void;
+  /** Updates prices and stock from the shop's newest list; drops products no longer sold. */
+  sync: (products: CartProduct[]) => void;
   clear: () => void;
 };
 
@@ -38,6 +41,14 @@ export const useCart = create<CartState>()(
         }),
       setQuantity: (id, quantity) =>
         set((state) => ({ lines: withQuantity(state.lines, id, quantity) })),
+      sync: (products) =>
+        set((state) => ({
+          lines: state.lines.flatMap((line) => {
+            const product = products.find((item) => item.id === line.id);
+            const quantity = Math.min(line.quantity, product?.stock ?? 0);
+            return product && quantity > 0 ? [{ ...product, quantity }] : [];
+          }),
+        })),
       clear: () => set({ lines: [] }),
     }),
     {
@@ -50,6 +61,16 @@ export const useCart = create<CartState>()(
     },
   ),
 );
+
+// These run only in the browser. On the server, Zustand has no localStorage
+// and therefore no "persist" helpers, so we must not touch them there.
+const whenCartLoads = (onChange: () => void) => useCart.persist.onFinishHydration(onChange);
+const isCartLoaded = () => useCart.persist.hasHydrated();
+
+/** False until the saved cart has been read from the phone, so we never flash "empty cart". */
+export function useCartLoaded(): boolean {
+  return useSyncExternalStore(whenCartLoads, isCartLoaded, () => false);
+}
 
 function withQuantity(lines: CartLine[], id: number, quantity: number): CartLine[] {
   return lines

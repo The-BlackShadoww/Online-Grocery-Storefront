@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent } from "react";
 
 // DummyJSON's public demo customer, from dummyjson.com/docs/auth.
 const DEMO_ACCOUNT = { username: "emilys", password: "emilyspass" };
@@ -9,9 +9,12 @@ const DEMO_ACCOUNT = { username: "emilys", password: "emilyspass" };
 // text-base (16px) stops iPhones from zooming in when a field is tapped.
 const INPUT = "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base";
 
-/** Logs in through our API. Used on the login page and, later, at checkout. */
+/** Logs in through our API. Used on the login page and at checkout. */
 export function LoginForm() {
   const router = useRouter();
+  // Next.js keeps recent pages hidden in the background, so the login page and
+  // checkout can both be in the document: each form needs its own field ids.
+  const id = useId();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -65,11 +68,11 @@ export function LoginForm() {
       </button>
       <p className="text-center text-sm text-gray-600">or log in with a DummyJSON account</p>
       <div>
-        <label htmlFor="username" className="text-sm font-medium">
+        <label htmlFor={`${id}-username`} className="text-sm font-medium">
           Username
         </label>
         <input
-          id="username"
+          id={`${id}-username`}
           required
           autoComplete="username"
           autoCapitalize="none"
@@ -81,11 +84,11 @@ export function LoginForm() {
         />
       </div>
       <div>
-        <label htmlFor="password" className="text-sm font-medium">
+        <label htmlFor={`${id}-password`} className="text-sm font-medium">
           Password
         </label>
         <input
-          id="password"
+          id={`${id}-password`}
           type="password"
           required
           autoComplete="current-password"

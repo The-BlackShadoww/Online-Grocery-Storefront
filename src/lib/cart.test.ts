@@ -27,6 +27,15 @@ describe("cart", () => {
     expect(useCart.getState().lines).toEqual([]);
   });
 
+  it("updates prices and stock from the shop's newest list", () => {
+    useCart.getState().add(lemon);
+    useCart.getState().add(lemon);
+    useCart.getState().sync([{ ...lemon, price: 99, stock: 1 }]);
+    expect(useCart.getState().lines).toEqual([{ ...lemon, price: 99, stock: 1, quantity: 1 }]);
+    useCart.getState().sync([]); // no longer sold
+    expect(useCart.getState().lines).toEqual([]);
+  });
+
   it("does not add a product that is out of stock", () => {
     useCart.getState().add({ ...lemon, stock: 0 });
     expect(useCart.getState().lines).toEqual([]);

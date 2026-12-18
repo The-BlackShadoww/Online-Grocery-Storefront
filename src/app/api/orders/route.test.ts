@@ -143,7 +143,10 @@ describe("POST /api/orders", () => {
 
     const second = await post(order({ couponCode: "WELCOME", expectedTotal: 679 }));
     expect(second.status).toBe(422);
-    expect(await second.json()).toEqual({ error: "WELCOME is only for your first order." });
+    expect(await second.json()).toEqual({
+      code: "COUPON_INVALID",
+      error: "WELCOME is only for your first order.",
+    });
   });
 
   it("checks the phone number", async () => {

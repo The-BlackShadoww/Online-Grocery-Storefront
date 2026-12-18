@@ -28,7 +28,14 @@ export type OrderInput = {
 
 type Problem = {
   error: string;
-  code?: "BELOW_MINIMUM" | "PRICE_CHANGED" | "SLOT_FULL" | "SLOT_UNAVAILABLE";
+  /** Tells the checkout page which part to fix. */
+  code:
+    | "ITEMS_UNAVAILABLE"
+    | "COUPON_INVALID"
+    | "BELOW_MINIMUM"
+    | "PRICE_CHANGED"
+    | "SLOT_FULL"
+    | "SLOT_UNAVAILABLE";
   totals?: Totals;
   nextSlot?: Slot | null;
 };
@@ -41,7 +48,9 @@ export type PlaceOrderResult =
 export async function placeOrder(user: User, input: OrderInput): Promise<PlaceOrderResult> {
   // 1. Price the cart with our own prices, and check the stock.
   const priced = await priceItems(input.items);
-  if ("error" in priced) return { ok: false, status: 422, problem: { error: priced.error } };
+  if ("error" in priced) {
+    return { ok: false, status: 422, problem: { code: "ITEMS_UNAVAILABLE", error: priced.error } };
+  }
 
   // 2. Everything that reads and then writes the database runs one order at a time.
   return withDbLock(async () => {
@@ -56,7 +65,11 @@ export async function placeOrder(user: User, input: OrderInput): Promise<PlaceOr
     if (input.couponCode) {
       const checked = await checkCoupon(input.couponCode, async () => user);
       if ("error" in checked) {
-        return { ok: false, status: checked.status, problem: { error: checked.error } };
+        return {
+          ok: false,
+          status: checked.status,
+          problem: { code: "COUPON_INVALID", error: checked.error },
+        };
       }
       couponCode = checked.coupon.code;
     }

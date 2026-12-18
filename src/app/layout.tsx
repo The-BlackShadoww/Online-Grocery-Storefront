@@ -19,7 +19,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body className="bg-white text-gray-900 antialiased">
+      {/* Browser extensions (like ColorZilla) add attributes to <body> before
+          React starts. This stops the false warning, for this one tag only. */}
+      <body className="bg-white text-gray-900 antialiased" suppressHydrationWarning>
         <header className="border-b border-gray-200">
           <div className="mx-auto flex h-14 max-w-5xl items-center px-4">
             <Link href="/" className="text-lg font-bold text-green-700">
