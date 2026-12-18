@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { checkSlot, describeSlot, listSlots, nextFreeSlot } from "./slots";
+import { checkSlot, countBookings, describeSlot, listSlots, nextFreeSlot } from "./slots";
 
 /** A moment in Dhaka on 18 Dec 2026 (a Friday). "+06:00" means Dhaka time. */
 const dhaka = (time: string, date = "2026-12-18") => new Date(`${date}T${time}:00+06:00`);
@@ -90,5 +90,17 @@ describe.each([
   it("describes a saved slot with its full date", () => {
     expect(describeSlot("2026-12-18T11")).toBe("Fri 18 Dec, 11 AM–12 PM");
     expect(describeSlot("2026-12-19T12")).toBe("Sat 19 Dec, 12–1 PM");
+  });
+});
+
+describe("countBookings", () => {
+  it("counts the saved orders in each slot", () => {
+    const orders = [
+      { slotId: "2026-12-18T10" },
+      { slotId: "2026-12-18T10" },
+      { slotId: "2026-12-19T09" },
+    ];
+    expect(countBookings(orders)).toEqual({ "2026-12-18T10": 2, "2026-12-19T09": 1 });
+    expect(countBookings([])).toEqual({});
   });
 });

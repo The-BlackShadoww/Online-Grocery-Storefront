@@ -20,6 +20,9 @@
 # production
 /build
 
+# our JSON file database (live orders, created on the first order)
+/data/
+
 # misc
 .DS_Store
 *.pem

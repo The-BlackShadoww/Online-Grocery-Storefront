@@ -30,6 +30,15 @@ export type Slot = {
 /** How many orders each slot already has, by slot id. */
 export type Bookings = Record<string, number>;
 
+/** Counts the orders in each slot, e.g. { "2026-12-18T09": 2 }. */
+export function countBookings(orders: { slotId: string }[]): Bookings {
+  const bookings: Bookings = {};
+  for (const order of orders) {
+    bookings[order.slotId] = (bookings[order.slotId] ?? 0) + 1;
+  }
+  return bookings;
+}
+
 /**
  * Every slot a customer can pick today and tomorrow, in time order.
  * Slots that start in less than 2 hours are left out. Full slots stay in the
