@@ -23,9 +23,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           React starts. This stops the false warning, for this one tag only. */}
       <body className="bg-white text-gray-900 antialiased" suppressHydrationWarning>
         <header className="border-b border-gray-200">
-          <div className="mx-auto flex h-14 max-w-5xl items-center px-4">
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
             <Link href="/" className="text-lg font-bold text-green-700">
               Dhaka Grocery
+            </Link>
+            <Link href="/orders" className="py-2 font-medium text-gray-700 hover:text-green-700">
+              My Orders
             </Link>
           </div>
         </header>

@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser } from "@/lib/auth";
+import { getOrder } from "@/lib/orders";
 import { GET, POST } from "./route";
 
 // Fake products and login. The database is a real file in a temporary folder.
@@ -158,6 +159,15 @@ describe("POST /api/orders", () => {
   it("needs a login", async () => {
     vi.mocked(getCurrentUser).mockResolvedValue(null);
     expect((await post(order())).status).toBe(401);
+  });
+});
+
+describe("getOrder (used by the order page)", () => {
+  it("shows an order only to the customer who placed it", async () => {
+    await post(order()); // Emily: 1001
+    expect((await getOrder(emily.id, 1001))?.total).toBe(779);
+    expect(await getOrder(michael.id, 1001)).toBeUndefined();
+    expect(await getOrder(emily.id, 9999)).toBeUndefined();
   });
 });
 

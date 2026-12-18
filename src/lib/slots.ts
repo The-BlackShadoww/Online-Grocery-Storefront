@@ -98,6 +98,13 @@ export function describeSlot(id: string): string {
   return `${describeDate(id)}, ${describeHours(Number(id.slice(11, 13)))}`;
 }
 
+/** A moment in Dhaka time, e.g. "Fri 18 Dec, 2:31 PM", for when an order was placed. */
+export function describeTime(moment: Date): string {
+  const dhaka = new Date(moment.getTime() + DHAKA_OFFSET).toISOString(); // "2026-12-18T14:31:05.000Z"
+  const { hour, period } = twelveHour(Number(dhaka.slice(11, 13)));
+  return `${describeDate(dhaka)}, ${hour}:${dhaka.slice(14, 16)} ${period}`;
+}
+
 /** "2026-12-18T09" becomes "Fri 18 Dec". */
 function describeDate(id: string): string {
   const [year, month, day] = id.slice(0, 10).split("-").map(Number);

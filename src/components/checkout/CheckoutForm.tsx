@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useCart, useCartLoaded, type CartProduct } from "@/lib/cart";
 import { normalizePhone } from "@/lib/contact";
 import { calculateTotals, cartSubtotal, formatTaka } from "@/lib/pricing";
@@ -23,7 +23,6 @@ import { TotalsTable } from "./TotalsTable";
 import { useDeliverySlots } from "./useDeliverySlots";
 
 type Problem = { message: string; nextSlot?: Slot | null };
-type PlacedOrder = { id: number; slot: string; total: number };
 
 /** The whole checkout on one page: items, delivery, time, coupon, total, Place order. */
 export function CheckoutForm({
@@ -56,7 +55,9 @@ export function CheckoutForm({
 
   const [placing, setPlacing] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
-  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+  // After an order, "placing" stays on until the order page opens. Next.js keeps
+  // this page in the background, so switch it off when the customer leaves.
+  useLayoutEffect(() => () => setPlacing(false), []);
 
   const items = lines.map(({ id, quantity }) => ({ id, quantity }));
   const itemCount = lines.reduce((count, line) => count + line.quantity, 0);
@@ -93,25 +94,24 @@ export function CheckoutForm({
       const data = await response.json().catch(() => null);
       if (response.ok && data?.order) {
         finish(data.order);
-      } else {
-        explain(response.status, data);
+        return;
       }
+      explain(response.status, data);
     } catch {
       setProblem({
         message:
           "We couldn't reach the shop. Check your internet and try again. It's safe: trying again won't place the order twice.",
       });
-    } finally {
-      setPlacing(false);
     }
+    setPlacing(false);
   }
 
-  function finish(order: PlacedOrder) {
-    setPlaced(order);
+  function finish(order: { id: number }) {
     setCoupon(null);
     clearOrderKey();
     useCart.getState().clear();
-    window.scrollTo(0, 0);
+    // The order page is the confirmation; "placed=1" adds the thank-you message.
+    router.push(`/orders/${order.id}?placed=1`);
   }
 
   /** Turns an answer from the orders API into what the customer should do next. */
@@ -143,8 +143,7 @@ export function CheckoutForm({
   }
 
   if (!cartLoaded) return <CheckoutSkeleton />;
-  if (placed && lines.length === 0) return <OrderPlaced order={placed} />;
-  if (lines.length === 0) return <EmptyCart />;
+  if (lines.length === 0) return placing ? <OpeningOrder /> : <EmptyCart />;
 
   const buttonLabel = placing
     ? "Placing your order…"
@@ -229,19 +228,13 @@ export function CheckoutForm({
   );
 }
 
-function OrderPlaced({ order }: { order: PlacedOrder }) {
+/** Seen only for the moment between placing the order and the order page opening. */
+function OpeningOrder() {
   return (
-    <section className="mt-6 rounded-xl border border-green-700 bg-green-50 p-6 text-center">
-      <h2 className="text-xl font-bold text-green-800">Order placed!</h2>
-      <p className="mt-2">
-        Order #{order.id} · {order.slot}
-      </p>
-      <p>Pay {formatTaka(order.total)} in cash when it arrives.</p>
-      <Link
-        href="/"
-        className="mt-4 inline-block rounded-lg bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800"
-      >
-        Back to the shop
+    <section role="status" className="mt-6 text-center">
+      <p className="text-lg font-semibold">Order placed! Opening your order…</p>
+      <Link href="/orders" className="mt-2 inline-block font-semibold text-green-700 underline">
+        See my orders
       </Link>
     </section>
   );

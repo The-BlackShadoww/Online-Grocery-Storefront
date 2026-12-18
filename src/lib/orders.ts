@@ -148,6 +148,15 @@ export async function listOrders(userId: number): Promise<OrderRecord[]> {
   return orders.filter((order) => order.userId === userId).sort((a, b) => b.id - a.id);
 }
 
+/**
+ * One order, only if this customer placed it. Order numbers are easy to
+ * guess, so another customer's number must look like it doesn't exist.
+ */
+export async function getOrder(userId: number, id: number): Promise<OrderRecord | undefined> {
+  const { orders } = await readDb();
+  return orders.find((order) => order.id === id && order.userId === userId);
+}
+
 /** What the browser gets: no internal fields, plus the slot in words. */
 export function toPublicOrder(order: OrderRecord) {
   return {
